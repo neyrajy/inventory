@@ -16,3 +16,4 @@ Route::middleware(config('smartstock.middleware', ['web', 'auth']))
         Route::post('items/{item}/issue', [StockMovementController::class, 'issue'])
             ->name('items.issue');
     });
+            // Route::get('/inventory-list', [ItemController::class, 'viewInventory'])->name('smartstock.items.index');
