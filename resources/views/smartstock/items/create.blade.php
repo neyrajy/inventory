@@ -1,14 +1,217 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Add Inventory Item</title>
-<style>body{font-family:Inter,system-ui,sans-serif;background:#f4f6fa;color:#172033}.wrap{max-width:760px;margin:35px auto;padding:0 16px}.card{background:white;padding:24px;border-radius:16px;border:1px solid #e5eaf1}label{display:block;font-weight:650;margin:13px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d7deea;border-radius:8px;box-sizing:border-box}button{margin-top:18px;background:#1769d2;color:white;border:0;padding:12px 18px;border-radius:9px;font-weight:700}</style></head>
-<body><div class="wrap"><div class="card"><h1>Add inventory item</h1><form method="POST" action="{{ route('smartstock.items.store') }}">@csrf
-<label>SKU</label><input name="sku" value="{{ old('sku') }}" required>
-<label>Item name</label><input name="name" value="{{ old('name') }}" required>
-<label>Category</label><select name="category_id"><option value="">Select category</option>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select>
-<label>Item type</label><select name="item_type"><option value="consumable">Consumable</option><option value="asset">Asset</option></select>
-<label>Unit</label><input name="unit" value="{{ old('unit','piece') }}" required>
-<label>Reorder level</label><input type="number" step="0.001" min="0" name="reorder_level" value="{{ old('reorder_level',0) }}" required>
-<label>Unit cost</label><input type="number" step="0.01" min="0" name="unit_cost" value="{{ old('unit_cost') }}">
-<label>Description</label><textarea name="description">{{ old('description') }}</textarea>
-@foreach($errors->all() as $error)<p style="color:#b42318">{{ $error }}</p>@endforeach
-<button type="submit">Save item</button></form></div></div></body></html>
+@extends('layouts.app')
+
+@section('title', 'Add Inventory Item')
+
+@section('breadcrumb')
+    Inventory / Add New Item
+@endsection
+
+@section('eyebrow', 'Inventory Management')
+
+@section('page-heading', 'Add inventory item')
+
+@section('page-description', 'Register a new inventory item, asset or consumable in your school inventory.')
+
+@section('page-actions')
+    <a href="{{ route('smartstock.items.index') }}" class="btn btn-secondary">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Inventory
+    </a>
+@endsection
+
+@section('content')
+
+<div class="card">
+
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Item information</h3>
+            <p class="text-sm text-gray-500">
+                Enter the basic information and stock control settings.
+            </p>
+        </div>
+    </div>
+
+    <div class="card-body">
+
+        <form method="POST" action="{{ route('smartstock.items.store') }}">
+            @csrf
+
+            <div class="form-grid">
+
+                {{-- SKU --}}
+                <div>
+                    <label class="form-label">SKU / Item Code <span class="text-red-500">*</span></label>
+
+                    <input
+                        type="text"
+                        name="sku"
+                        class="form-control"
+                        value="{{ old('sku') }}"
+                        placeholder="e.g. INV-001"
+                        required
+                    >
+
+                    @error('sku')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Item Name --}}
+                <div>
+                    <label class="form-label">Item Name <span class="text-red-500">*</span></label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        class="form-control"
+                        value="{{ old('name') }}"
+                        placeholder="e.g. Student Desk"
+                        required
+                    >
+
+                    @error('name')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Category --}}
+                <div>
+                    <label class="form-label">Category</label>
+
+                    <select name="category_id" class="form-control">
+                        <option value="">Select category</option>
+
+                        @foreach($categories as $category)
+                            <option
+                                value="{{ $category->id }}"
+                                @selected(old('category_id') == $category->id)
+                            >
+                                {{ $category->name }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    @error('category_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Item Type --}}
+                <div>
+                    <label class="form-label">Item Type <span class="text-red-500">*</span></label>
+
+                    <select name="item_type" class="form-control" required>
+                        <option value="consumable" @selected(old('item_type', 'consumable') === 'consumable')>
+                            Consumable
+                        </option>
+
+                        <option value="asset" @selected(old('item_type') === 'asset')>
+                            Fixed Asset
+                        </option>
+                    </select>
+
+                    @error('item_type')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Unit --}}
+                <div>
+                    <label class="form-label">Unit of Measurement <span class="text-red-500">*</span></label>
+
+                    <input
+                        type="text"
+                        name="unit"
+                        class="form-control"
+                        value="{{ old('unit', 'piece') }}"
+                        placeholder="e.g. piece, box, kg, litre"
+                        required
+                    >
+
+                    @error('unit')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Reorder Level --}}
+                <div>
+                    <label class="form-label">Reorder Level <span class="text-red-500">*</span></label>
+
+                    <input
+                        type="number"
+                        name="reorder_level"
+                        class="form-control"
+                        step="0.001"
+                        min="0"
+                        value="{{ old('reorder_level', 0) }}"
+                        required
+                    >
+
+                    <p class="text-xs text-gray-500 mt-1">
+                        Minimum stock quantity before a low-stock alert.
+                    </p>
+
+                    @error('reorder_level')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Unit Cost --}}
+                <div>
+                    <label class="form-label">Recorded Unit Cost (TZS)</label>
+
+                    <input
+                        type="number"
+                        name="unit_cost"
+                        class="form-control"
+                        step="0.01"
+                        min="0"
+                        value="{{ old('unit_cost') }}"
+                        placeholder="0.00"
+                    >
+
+                    @error('unit_cost')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Description --}}
+                <div class="md:col-span-2">
+                    <label class="form-label">Description</label>
+
+                    <textarea
+                        name="description"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Enter additional information about this item..."
+                    >{{ old('description') }}</textarea>
+
+                    @error('description')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+            </div>
+
+            {{-- Actions --}}
+            <div class="flex flex-wrap justify-end gap-3 mt-8 pt-6 border-t border-gray-100">
+
+                <a href="{{ route('smartstock.items.index') }}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i>
+                    Save Inventory Item
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@endsection

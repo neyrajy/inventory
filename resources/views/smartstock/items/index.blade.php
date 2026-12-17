@@ -1,10 +1,147 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventory Items</title>
-<style>body{font-family:Inter,system-ui,sans-serif;background:#f4f6fa;color:#172033;margin:0}.wrap{max-width:1100px;margin:auto;padding:30px 18px}.card{background:#fff;border:1px solid #e5eaf1;border-radius:15px;padding:20px}a.btn{background:#1769d2;color:#fff;padding:10px 14px;border-radius:9px;text-decoration:none}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{text-align:left;padding:12px;border-bottom:1px solid #edf0f4}th{font-size:12px;color:#738096;text-transform:uppercase}</style></head>
-<body><div class="wrap"><p><a href="{{ route('smartstock.dashboard') }}">← Dashboard</a></p><div class="card">
-<h1>Inventory catalogue</h1><p><a class="btn" href="{{ route('smartstock.items.create') }}">Add item</a></p>
-@if(session('success'))<p>{{ session('success') }}</p>@endif
-<table><thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Type</th><th>Unit</th><th>Reorder level</th></tr></thead><tbody>
-@forelse($items as $item)<tr><td>{{ $item->sku }}</td><td><a href="{{ route('smartstock.items.show',$item) }}">{{ $item->name }}</a></td><td>{{ $item->category?->name ?? '—' }}</td><td>{{ $item->item_type }}</td><td>{{ $item->unit }}</td><td>{{ $item->reorder_level }}</td></tr>
-@empty<tr><td colspan="6">No items found.</td></tr>@endforelse
-</tbody></table>{{ $items->links() }}</div></div></body></html>
+
+@extends('layouts.app')
+
+@section('title', 'Inventory Catalogue')
+@section('breadcrumb', 'Inventory Catalogue')
+
+@section('eyebrow', 'Inventory management')
+@section('page-heading', 'Inventory catalogue')
+@section('page-description', 'Manage, monitor and organise your school supplies and inventory.')
+
+@section('page-actions')
+    <a href="{{ route('smartstock.dashboard') }}" class="btn btn-secondary">
+        ← Dashboard
+    </a>
+
+    <a href="{{ route('smartstock.items.create') }}" class="btn btn-primary">
+        ＋ Add new item
+    </a>
+@endsection
+
+@section('content')
+
+    <div class="card">
+
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">All inventory items</h2>
+                <div class="card-description">
+                    Your registered inventory catalogue and item classifications.
+                </div>
+            </div>
+
+            <span class="badge badge-blue">
+                {{ number_format($items->total()) }} items
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Item details</th>
+                        <th>SKU</th>
+                        <th>Category</th>
+                        <th>Item type</th>
+                        <th>Unit</th>
+                        <th>Reorder level</th>
+                        <th style="text-align:right">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @forelse($items as $item)
+                        <tr>
+                            <td>
+                                <a href="{{ route('smartstock.items.show', $item) }}">
+                                    {{ $item->name }}
+                                </a>
+                            </td>
+
+                            <td>
+                                <span style="font-size:10px;font-weight:700;color:#8995a8">
+                                    {{ $item->sku ?: '—' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ $item->category?->name ?? 'Uncategorised' }}
+                            </td>
+
+                            <td>
+                                @php
+                                    $type = strtolower($item->item_type ?? '');
+                                @endphp
+
+                                @if($type === 'asset')
+                                    <span class="badge badge-blue">
+                                        Asset
+                                    </span>
+                                @elseif($type === 'consumable')
+                                    <span class="badge badge-green">
+                                        Consumable
+                                    </span>
+                                @else
+                                    <span class="badge badge-gray">
+                                        {{ $item->item_type ?: 'General' }}
+                                    </span>
+                                @endif
+                            </td>
+
+                            <td>
+                                <span class="badge badge-gray">
+                                    {{ $item->unit }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong style="color:#536078">
+                                    {{ number_format($item->reorder_level) }}
+                                </strong>
+                            </td>
+
+                            <td style="text-align:right">
+                                <a href="{{ route('smartstock.items.show', $item) }}"
+                                   class="btn btn-secondary"
+                                   style="padding:7px 11px">
+                                    View details →
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" style="padding:0">
+                                <div style="text-align:center;padding:55px 20px;white-space:normal">
+                                    <div style="font-size:35px;margin-bottom:12px;color:#9baac0">
+                                        ▤
+                                    </div>
+
+                                    <h3 style="font-size:14px;margin:0 0 7px">
+                                        No inventory items found
+                                    </h3>
+
+                                    <p style="font-size:11px;color:#8490a4;margin:0 0 18px">
+                                        Your inventory catalogue is empty. Start by registering your first item.
+                                    </p>
+
+                                    <a href="{{ route('smartstock.items.create') }}"
+                                       class="btn btn-primary">
+                                        ＋ Add your first item
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($items->hasPages())
+            <div style="border-top:1px solid #e9edf4">
+                {{ $items->links() }}
+            </div>
+        @endif
+
+    </div>
+
+@endsection
