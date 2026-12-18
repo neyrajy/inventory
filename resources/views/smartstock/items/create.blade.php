@@ -148,7 +148,7 @@
                         required
                     >
 
-                    <p class="text-xs text-gray-500 mt-1">
+                    <p class="text-xs text-blue-700 mt-1" style="font-size: 14px !important;">
                         Minimum stock quantity before a low-stock alert.
                     </p>
 

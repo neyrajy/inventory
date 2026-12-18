@@ -26,6 +26,8 @@ return new class extends Migration
 
             $table->json('settings')->nullable();
 
+            // $table->foreignId('package_id')->nullable()->constrained('packages')->nullOnDelete();
+
             $table->timestamps();
 
             $table->index(
